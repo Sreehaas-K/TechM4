@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechM4Schools – Innovation-Driven Learning Ecosystems</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FFFBF5;
+    --ink: #1A1A2E;
+    --ink-light: #4A4A6A;
+    --yellow: #FFD60A;
+    --orange: #FF6B35;
+    --pink: #FF4D8D;
+    --purple: #7B2FF7;
+    --blue: #0EA5E9;
+    --green: #22C55E;
+    --teal: #14B8A6;
+    --border: rgba(26,26,46,0.08);
+    --surface: #FFFFFF;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Quicksand', sans-serif; background: var(--bg); color: var(--ink); overflow-x: hidden; }
+
+  /* LOADER */
+  .loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 1.5rem;
+    transition: opacity 0.5s, visibility 0.5s;
+  }
+  .loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-emoji { font-size: 3rem; animation: bounce 0.6s ease infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0) rotate(-5deg); } to { transform: translateY(-12px) rotate(5deg); } }
+  .loader-text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--purple); }
+  .loader-dots { display: flex; gap: 0.4rem; }
+  .loader-dot { width: 8px; height: 8px; border-radius: 50%; animation: dotAnim 1s infinite; }
+  .loader-dot:nth-child(1) { background: var(--pink); animation-delay: 0; }
+  .loader-dot:nth-child(2) { background: var(--yellow); animation-delay: 0.15s; }
+  .loader-dot:nth-child(3) { background: var(--blue); animation-delay: 0.3s; }
+  .loader-dot:nth-child(4) { background: var(--green); animation-delay: 0.45s; }
+  @keyframes dotAnim { 0%,80%,100%{transform:scale(1)} 40%{transform:scale(1.4)} }
+
+  /* FLOATING SHAPES BG */
+  .bg-shapes { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .bg-shape {
+    position: absolute; border-radius: 50%;
+    opacity: 0.04; animation: shapeDrift linear infinite;
+  }
+  @keyframes shapeDrift {
+    0% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-40px) rotate(180deg); }
+    100% { transform: translateY(0) rotate(360deg); }
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: white; border-bottom: 2px solid var(--border);
+    padding: 0 3rem; height: 68px;
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  .logo { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.2rem; text-decoration: none; color: var(--ink); }
+  .logo span { color: var(--orange); }
+  .nav-links { display: flex; gap: 1.5rem; margin: 0 auto; }
+  .nav-links a { text-decoration: none; color: var(--ink-light); font-size: 0.88rem; font-weight: 700; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--orange); }
+  .back-link { color: var(--ink-light); font-size: 0.85rem; text-decoration: none; font-weight: 700; }
+  .back-link:hover { color: var(--orange); }
+  .nav-cta {
+    background: var(--orange); color: white;
+    padding: 0.5rem 1.2rem; border-radius: 100px;
+    font-weight: 800; font-size: 0.85rem; text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+  }
+  .nav-cta:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 20px rgba(255,107,53,0.4); }
+
+  /* HERO */
+  .hero {
+    position: relative; z-index: 1;
+    padding: 5rem 3rem 4rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    max-width: 1200px; margin: 0 auto;
+    align-items: center;
+  }
+  .hero-left { }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--yellow); color: var(--ink);
+    border-radius: 100px; padding: 0.4rem 1rem;
+    font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em;
+    margin-bottom: 1.5rem;
+    animation: popIn 0.5s 0.2s both;
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+  h1 {
+    font-family: 'Nunito', sans-serif; font-weight: 900;
+    font-size: clamp(2rem, 5vw, 4rem); line-height: 1.1;
+    margin-bottom: 1.2rem;
+    animation: slideRight 0.7s 0.3s both;
+  }
+  @keyframes slideRight { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+  .h1-orange { color: var(--orange); }
+  .h1-purple { color: var(--purple); }
+
+  .hero-sub {
+    font-size: 1rem; color: var(--ink-light); line-height: 1.8; margin-bottom: 2rem;
+    animation: slideRight 0.7s 0.4s both;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; animation: slideRight 0.7s 0.5s both; }
+  .btn-fun {
+    background: var(--purple); color: white;
+    padding: 0.85rem 2rem; border-radius: 100px;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.92rem;
+    text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(123,47,247,0.3);
+  }
+  .btn-fun:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 24px rgba(123,47,247,0.4); }
+  .btn-fun-outline {
+    background: white; color: var(--ink);
+    padding: 0.85rem 2rem; border-radius: 100px; border: 2px solid var(--border);
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.92rem;
+    text-decoration: none; transition: border-color 0.2s, transform 0.2s;
+  }
+  .btn-fun-outline:hover { border-color: var(--orange); transform: translateY(-2px); }
+
+  /* HERO ILLUSTRATION - CSS art */
+  .hero-right { position: relative; animation: floatUp 0.8s 0.6s both; }
+  @keyframes floatUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  .school-art {
+    background: linear-gradient(135deg, #FFF0FA 0%, #F0F8FF 50%, #FFFFF0 100%);
+    border-radius: 32px; padding: 3rem;
+    border: 2px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.06);
+  }
+  .art-card {
+    background: white; border-radius: 20px; padding: 1.2rem;
+    text-align: center; border: 2px solid transparent;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    cursor: default;
+    animation: cardPop 0.5s ease both;
+  }
+  .art-card:nth-child(1) { animation-delay: 0.7s; border-color: rgba(255,107,53,0.2); }
+  .art-card:nth-child(2) { animation-delay: 0.8s; border-color: rgba(123,47,247,0.2); }
+  .art-card:nth-child(3) { animation-delay: 0.9s; border-color: rgba(14,165,233,0.2); }
+  .art-card:nth-child(4) { animation-delay: 1.0s; border-color: rgba(34,197,94,0.2); }
+  .art-card:nth-child(5) { animation-delay: 1.1s; border-color: rgba(255,214,10,0.3); }
+  .art-card:nth-child(6) { animation-delay: 1.2s; border-color: rgba(255,77,141,0.2); }
+  @keyframes cardPop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+  .art-card:hover { transform: translateY(-4px) rotate(1deg) scale(1.05); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+  .art-emoji { font-size: 2rem; display: block; margin-bottom: 0.4rem; }
+  .art-label { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.7rem; color: var(--ink-light); }
+
+  /* FEATURES */
+  .features { padding: 6rem 3rem; max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+  .section-eyebrow { font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: var(--orange); margin-bottom: 0.8rem; }
+  .section-title { font-family: 'Nunito', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 900; line-height: 1.2; margin-bottom: 1rem; }
+  .section-desc { color: var(--ink-light); max-width: 520px; line-height: 1.7; margin-bottom: 4rem; }
+
+  .labs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .lab-card {
+    background: white; border-radius: 24px; padding: 2rem;
+    border: 2px solid var(--border); overflow: hidden; position: relative;
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: default;
+  }
+  .lab-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.1); }
+  .lab-color-bar { height: 4px; border-radius: 100px; margin-bottom: 1.5rem; }
+  .lab-icon-big { font-size: 2.4rem; margin-bottom: 1rem; display: block; }
+  .lab-title { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.05rem; margin-bottom: 0.5rem; }
+  .lab-desc { font-size: 0.84rem; color: var(--ink-light); line-height: 1.65; }
+  .lab-badge {
+    display: inline-block; margin-top: 1rem;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.7rem;
+    padding: 0.3rem 0.7rem; border-radius: 100px;
+  }
+
+  /* PRODUCTS */
+  .products-section { background: linear-gradient(135deg, #7B2FF7 0%, #FF4D8D 100%); padding: 6rem 3rem; position: relative; z-index: 1; }
+  .products-inner { max-width: 1200px; margin: 0 auto; }
+  .products-section .section-eyebrow { color: rgba(255,255,255,0.7); }
+  .products-section .section-title { color: white; }
+  .products-section .section-desc { color: rgba(255,255,255,0.75); }
+
+  .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .product-card {
+    background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 2rem;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .product-card:hover { background: rgba(255,255,255,0.18); transform: translateY(-4px); }
+  .product-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+  .product-name { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.2rem; color: white; margin-bottom: 0.5rem; }
+  .product-desc { font-size: 0.85rem; color: rgba(255,255,255,0.8); line-height: 1.65; }
+
+  /* PROGRAMS */
+  .programs-section { padding: 6rem 3rem; max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+  .programs-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 3rem; }
+  .program-item {
+    background: white; border-radius: 20px; padding: 1.5rem;
+    text-align: center; border: 2px solid var(--border);
+    transition: transform 0.3s, border-color 0.3s;
+    cursor: default;
+  }
+  .program-item:hover { transform: translateY(-4px) scale(1.03); }
+  .prog-icon { font-size: 2rem; display: block; margin-bottom: 0.6rem; }
+  .prog-name { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.8rem; color: var(--ink); }
+
+  /* CTA */
+  .cta { padding: 6rem 3rem; text-align: center; background: var(--yellow); position: relative; z-index: 1; }
+  .cta h2 { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: clamp(1.8rem, 3.5vw, 2.8rem); color: var(--ink); margin-bottom: 1rem; }
+  .cta p { color: rgba(26,26,46,0.75); max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.7; font-size: 1rem; }
+
+  footer { background: var(--ink); color: white; padding: 2.5rem 3rem; display: flex; align-items: center; justify-content: space-between; }
+  footer p { font-size: 0.8rem; opacity: 0.5; }
+  footer .logo { color: white; }
+  footer a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.8rem; }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s, transform 0.7s; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; gap: 2rem; padding: 4rem 1.5rem 2rem; }
+    .features, .programs-section { padding: 4rem 1.5rem; }
+    .labs-grid { grid-template-columns: 1fr; }
+    .products-grid { grid-template-columns: 1fr; }
+    .programs-list { grid-template-columns: repeat(2, 1fr); }
+    footer { flex-direction: column; gap: 1rem; padding: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- BG SHAPES -->
+<div class="bg-shapes">
+  <div class="bg-shape" style="width:400px;height:400px;background:#FF6B35;top:10%;left:-10%;animation-duration:18s"></div>
+  <div class="bg-shape" style="width:300px;height:300px;background:#7B2FF7;top:50%;right:-5%;animation-duration:22s"></div>
+  <div class="bg-shape" style="width:250px;height:250px;background:#0EA5E9;bottom:10%;left:30%;animation-duration:15s"></div>
+</div>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="loader-emoji">🎓</div>
+  <div class="loader-text">TECHM4 SCHOOLS</div>
+  <div class="loader-dots">
+    <div class="loader-dot"></div><div class="loader-dot"></div>
+    <div class="loader-dot"></div><div class="loader-dot"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="back-link">← TechM4</a>
+  <a href="schools.html" class="logo">TechM4<span>Schools</span></a>
+  <div class="nav-links">
+    <a href="#labs">Tech Labs</a>
+    <a href="#products">Platforms</a>
+    <a href="#programs">Programs</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a href="#contact" class="nav-cta">🚀 Get Started</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">🎒 TechM4India Schools Division</div>
+    <h1>Where <span class="h1-orange">Curiosity</span><br>Meets <span class="h1-purple">Innovation!</span></h1>
+    <p class="hero-sub">Transforming schools into innovation-driven campuses where students explore technology, creativity, coding, robotics, AI, drones, and future career pathways — all in one exciting ecosystem.</p>
+    <div class="hero-btns">
+      <a href="#labs" class="btn-fun">Explore Labs 🔬</a>
+      <a href="#programs" class="btn-fun-outline">Our Programs 📚</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="school-art">
+      <div class="art-card">
+        <span class="art-emoji">💻</span>
+        <span class="art-label">Coding</span>
+      </div>
+      <div class="art-card">
+        <span class="art-emoji">🤖</span>
+        <span class="art-label">Robotics</span>
+      </div>
+      <div class="art-card">
+        <span class="art-emoji">🚁</span>
+        <span class="art-label">Drones</span>
+      </div>
+      <div class="art-card">
+        <span class="art-emoji">🧠</span>
+        <span class="art-label">AI</span>
+      </div>
+      <div class="art-card">
+        <span class="art-emoji">🔬</span>
+        <span class="art-label">Science</span>
+      </div>
+      <div class="art-card">
+        <span class="art-emoji">💡</span>
+        <span class="art-label">Innovation</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LABS -->
+<section class="features" id="labs">
+  <p class="section-eyebrow reveal">🏗️ Technology Learning Labs</p>
+  <h2 class="section-title reveal">Epic Tech Labs for<br>Every School 🎉</h2>
+  <p class="section-desc reveal">TechM4Schools enables schools to establish modern technology learning environments that promote exploration and creativity — making every school a launchpad for innovators.</p>
+
+  <div class="labs-grid">
+    <div class="lab-card reveal">
+      <div class="lab-color-bar" style="background:linear-gradient(90deg,var(--blue),var(--teal))"></div>
+      <span class="lab-icon-big">💻</span>
+      <h3 class="lab-title">Coding & Programming Lab</h3>
+      <p class="lab-desc">Introducing students to computational thinking, programming logic, and digital problem solving — from Scratch to Python to web development.</p>
+      <span class="lab-badge" style="background:#EFF6FF;color:var(--blue)">⭐ Beginner Friendly</span>
+    </div>
+    <div class="lab-card reveal" style="transition-delay:0.1s">
+      <div class="lab-color-bar" style="background:linear-gradient(90deg,var(--orange),var(--pink))"></div>
+      <span class="lab-icon-big">🤖</span>
+      <h3 class="lab-title">Robotics & Automation Lab</h3>
+      <p class="lab-desc">Hands-on learning where students design and build robotics systems, explore automation technologies, and tackle real engineering challenges.</p>
+      <span class="lab-badge" style="background:#FFF7ED;color:var(--orange)">🏆 Award-Winning</span>
+    </div>
+    <div class="lab-card reveal" style="transition-delay:0.2s">
+      <div class="lab-color-bar" style="background:linear-gradient(90deg,var(--green),var(--teal))"></div>
+      <span class="lab-icon-big">🚁</span>
+      <h3 class="lab-title">Drone & Aerial Technology Lab</h3>
+      <p class="lab-desc">Exposure to drone technology, aerial systems, and real-world applications in mapping, agriculture, and logistics missions.</p>
+      <span class="lab-badge" style="background:#F0FDF4;color:var(--green)">🚀 High-Tech</span>
+    </div>
+    <div class="lab-card reveal" style="transition-delay:0.3s">
+      <div class="lab-color-bar" style="background:linear-gradient(90deg,var(--purple),#FF4D8D)"></div>
+      <span class="lab-icon-big">🧠</span>
+      <h3 class="lab-title">Artificial Intelligence Lab</h3>
+      <p class="lab-desc">Understanding AI concepts, intelligent systems, and data-driven technologies — exploring how machines learn and solve problems.</p>
+      <span class="lab-badge" style="background:#FAF5FF;color:var(--purple)">🌟 Future Skills</span>
+    </div>
+    <div class="lab-card reveal" style="transition-delay:0.4s">
+      <div class="lab-color-bar" style="background:linear-gradient(90deg,var(--yellow),var(--orange))"></div>
+      <span class="lab-icon-big">💡</span>
+      <h3 class="lab-title">Innovation & Maker Lab</h3>
+      <p class="lab-desc">A creative space where students experiment, prototype ideas, and develop innovative projects — turning imagination into reality.</p>
+      <span class="lab-badge" style="background:#FEFCE8;color:#854D0E">✨ Creative Zone</span>
+    </div>
+    <div class="lab-card reveal" style="transition-delay:0.5s">
+      <div class="lab-color-bar" style="background:linear-gradient(90deg,var(--pink),var(--blue))"></div>
+      <span class="lab-icon-big">🔬</span>
+      <h3 class="lab-title">Science Technology Lab</h3>
+      <p class="lab-desc">Hands-on exploration of applied sciences, engineering principles, and technology integration through experiments and projects.</p>
+      <span class="lab-badge" style="background:#FFF1F2;color:var(--pink)">🔥 Popular</span>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div class="products-inner">
+    <p class="section-eyebrow reveal">🖥️ Digital Platforms</p>
+    <h2 class="section-title reveal">Smart Platforms for<br>Smarter Schools ✨</h2>
+    <p class="section-desc reveal">TechM4Schools provides digital platforms that support student development and school innovation ecosystems — making learning more connected and insightful.</p>
+    <div class="products-grid">
+      <div class="product-card reveal">
+        <span class="product-icon">🎯</span>
+        <h3 class="product-name">CareerBuddy</h3>
+        <p class="product-desc">A career discovery platform that helps students understand their interests, strengths, and potential future career pathways — guiding them from early stage toward their dream career.</p>
+      </div>
+      <div class="product-card reveal" style="transition-delay:0.1s">
+        <span class="product-icon">🏫</span>
+        <h3 class="product-name">SchoolOS</h3>
+        <p class="product-desc">A digital school ecosystem platform supporting student development, communication, innovation programs, and academic insights — the complete operating system for a modern school.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMS -->
+<section class="programs-section" id="programs">
+  <p class="section-eyebrow reveal">📅 Student Programs</p>
+  <h2 class="section-title reveal">Programs That<br>Spark <span style="color:var(--orange)">Excitement!</span> 🎊</h2>
+  <p class="section-desc reveal">Structured programs that help students explore innovation, discover their passions, and develop curiosity, creativity, and confidence in technology.</p>
+  <div class="programs-list">
+    <div class="program-item reveal" style="border-color:rgba(123,47,247,0.2)">
+      <span class="prog-icon">🏅</span>
+      <span class="prog-name">Innovation Learning Programs</span>
+    </div>
+    <div class="program-item reveal" style="transition-delay:0.1s;border-color:rgba(255,107,53,0.2)">
+      <span class="prog-icon">🔧</span>
+      <span class="prog-name">Technology Workshops</span>
+    </div>
+    <div class="program-item reveal" style="transition-delay:0.2s;border-color:rgba(14,165,233,0.2)">
+      <span class="prog-icon">🌐</span>
+      <span class="prog-name">Future Tech Awareness</span>
+    </div>
+    <div class="program-item reveal" style="transition-delay:0.3s;border-color:rgba(34,197,94,0.2)">
+      <span class="prog-icon">☀️</span>
+      <span class="prog-name">Summer Innovation Camps</span>
+    </div>
+    <div class="program-item reveal" style="transition-delay:0.4s;border-color:rgba(255,77,141,0.2)">
+      <span class="prog-icon">🛠️</span>
+      <span class="prog-name">Student Project Dev</span>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <h2>Ready to Transform Your School? 🚀</h2>
+  <p>Partner with TechM4Schools to create an innovation-driven campus where every student becomes an innovator, problem solver, and technology creator.</p>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+    <a href="#" class="btn-fun" style="background:var(--ink)">Partner With Us 🤝</a>
+    <a href="index.html" class="btn-fun-outline">← Back to TechM4</a>
+  </div>
+</section>
+
+<footer>
+  <a href="schools.html" class="logo" style="font-family:'Nunito',sans-serif;font-weight:900;font-size:1.1rem;text-decoration:none">TechM4<span style="color:var(--orange)">Schools</span></a>
+  <p>© 2025 TechM4India · Building Innovation-Driven Learning Ecosystems for Schools</p>
+  <a href="index.html">← TechM4 Home</a>
+</footer>
+
+<script>
+// Loader
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1600);
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 60);
+  });
+}, { threshold: 0.1 });
+reveals.forEach(r => obs.observe(r));
+
+// Random wobble on hover for art cards
+document.querySelectorAll('.art-card').forEach(card => {
+  card.addEventListener('mouseenter', () => {
+    const r = (Math.random() - 0.5) * 10;
+    card.style.transform = `rotate(${r}deg) scale(1.05) translateY(-4px)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+});
+
+// Back
+document.querySelectorAll('a[href="index.html"]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    document.body.style.opacity = '0';
+    document.body.style.transition = 'opacity 0.4s';
+    setTimeout(() => window.location.href = 'index.html', 400);
+  });
+});
+</script>
+</body>
+</html>

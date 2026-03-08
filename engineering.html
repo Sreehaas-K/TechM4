@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechM4Engineering – Learn. Build. Innovate.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F8FAFF;
+    --ink: #1E1B4B;
+    --ink-light: #4C4A7A;
+    --blue: #1A56DB;
+    --blue-light: #EEF2FF;
+    --blue-mid: #3B82F6;
+    --green: #10B981;
+    --orange: #F59E0B;
+    --border: rgba(30,27,75,0.08);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); }
+
+  /* LOADER */
+  .loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 1.5rem;
+    transition: opacity 0.5s, visibility 0.5s;
+  }
+  .loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-gear {
+    width: 60px; height: 60px;
+    border: 4px solid rgba(255,255,255,0.1);
+    border-top-color: var(--blue-mid);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .loader-text { color: white; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.1em; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: white; border-bottom: 1px solid var(--border);
+    padding: 0 3rem;
+    display: flex; align-items: center; gap: 2rem; height: 68px;
+  }
+  .nav-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; text-decoration: none; color: var(--ink); white-space: nowrap; }
+  .nav-brand span { color: var(--blue); }
+  .nav-search {
+    flex: 1; max-width: 480px;
+    display: flex; align-items: center;
+    background: var(--cream); border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 0 1rem; gap: 0.6rem;
+  }
+  .nav-search input {
+    border: none; background: transparent; outline: none;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--ink);
+    width: 100%; padding: 0.6rem 0;
+  }
+  .search-icon { color: var(--ink-light); font-size: 0.9rem; }
+  .nav-links { display: flex; gap: 1.5rem; margin-left: auto; }
+  .nav-links a { text-decoration: none; color: var(--ink-light); font-size: 0.88rem; font-weight: 500; white-space: nowrap; }
+  .nav-links a:hover { color: var(--blue); }
+  .nav-btn {
+    background: var(--blue); color: white;
+    padding: 0.5rem 1.2rem; border-radius: 6px;
+    font-weight: 600; font-size: 0.85rem; text-decoration: none;
+    white-space: nowrap; transition: background 0.2s;
+  }
+  .nav-btn:hover { background: #1344B8; color: white !important; }
+  .back-link { color: var(--ink-light); font-size: 0.85rem; text-decoration: none; display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+  .back-link:hover { color: var(--blue); }
+
+  /* HERO BANNER */
+  .hero-banner {
+    background: linear-gradient(135deg, #1E1B4B 0%, #1A56DB 60%, #3B82F6 100%);
+    padding: 5rem 3rem;
+    color: white;
+    position: relative; overflow: hidden;
+  }
+  .hero-banner::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-content { max-width: 700px; position: relative; }
+  .hero-badge {
+    background: rgba(255,255,255,0.15); backdrop-filter: blur(8px);
+    color: white; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.35rem 0.9rem; border-radius: 100px; display: inline-block; margin-bottom: 1.5rem;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .hero-banner h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; }
+  .hero-banner p { font-size: 1.05rem; opacity: 0.85; line-height: 1.7; margin-bottom: 2rem; }
+  .hero-stats { display: flex; gap: 2.5rem; }
+  .h-stat { display: flex; flex-direction: column; }
+  .h-stat strong { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; }
+  .h-stat span { font-size: 0.8rem; opacity: 0.7; }
+
+  /* CATEGORIES */
+  .categories-bar {
+    background: white; border-bottom: 1px solid var(--border);
+    padding: 0 3rem; display: flex; gap: 0; overflow-x: auto;
+  }
+  .cat-tab {
+    padding: 1rem 1.2rem; font-size: 0.85rem; font-weight: 500; white-space: nowrap;
+    color: var(--ink-light); cursor: pointer; border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s; text-decoration: none;
+  }
+  .cat-tab.active, .cat-tab:hover { color: var(--blue); border-color: var(--blue); }
+
+  /* MAIN LAYOUT */
+  .main-layout { max-width: 1260px; margin: 0 auto; padding: 2.5rem 3rem; }
+
+  /* FEATURED COURSES */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .section-header h2 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; }
+  .view-all { color: var(--blue); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+
+  .courses-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 3rem; }
+
+  .course-card {
+    background: white; border-radius: 10px;
+    border: 1px solid var(--border); overflow: hidden;
+    cursor: pointer; transition: transform 0.25s, box-shadow 0.25s;
+    text-decoration: none; color: inherit; display: block;
+  }
+  .course-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(30,27,75,0.1); }
+  .course-thumb {
+    height: 140px; display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; position: relative; overflow: hidden;
+  }
+  .thumb-ai { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  .thumb-ds { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+  .thumb-iot { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+  .thumb-web { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+  .thumb-rob { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+  .thumb-med { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+  .thumb-fin { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+  .thumb-ml { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); }
+
+  .course-body { padding: 1rem; }
+  .course-title { font-weight: 600; font-size: 0.88rem; line-height: 1.4; margin-bottom: 0.3rem; color: var(--ink); }
+  .course-instructor { font-size: 0.78rem; color: var(--ink-light); margin-bottom: 0.5rem; }
+  .course-rating { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem; }
+  .stars { color: #F59E0B; font-size: 0.75rem; }
+  .rating-num { font-size: 0.78rem; font-weight: 700; color: #92400E; }
+  .rating-count { font-size: 0.75rem; color: var(--ink-light); }
+  .course-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .meta-tag {
+    font-size: 0.68rem; font-weight: 600; padding: 0.2rem 0.5rem;
+    border-radius: 4px; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .tag-bestseller { background: #FEF3C7; color: #92400E; }
+  .tag-new { background: #DCFCE7; color: #166534; }
+  .tag-hot { background: #FEE2E2; color: #991B1B; }
+  .course-price { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-top: 0.6rem; color: var(--ink); }
+  .course-price-old { text-decoration: line-through; color: var(--ink-light); font-weight: 400; font-size: 0.8rem; margin-left: 0.3rem; }
+
+  /* CART SIDEBAR (hidden by default) */
+  .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-sidebar {
+    position: fixed; right: 0; top: 0; bottom: 0;
+    width: 380px; background: white; z-index: 201;
+    transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.76,0,0.24,1);
+    display: flex; flex-direction: column;
+    box-shadow: -8px 0 32px rgba(0,0,0,0.12);
+  }
+  .cart-sidebar.open { transform: translateX(0); }
+  .cart-header { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .cart-header h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; }
+  .cart-close { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--ink-light); }
+  .cart-items { flex: 1; overflow-y: auto; padding: 1rem; }
+  .cart-item { display: flex; gap: 0.8rem; padding: 0.8rem 0; border-bottom: 1px solid var(--border); }
+  .cart-item-thumb { width: 56px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+  .cart-item-info { flex: 1; }
+  .cart-item-title { font-size: 0.82rem; font-weight: 600; color: var(--ink); margin-bottom: 0.2rem; }
+  .cart-item-price { font-size: 0.85rem; font-weight: 700; color: var(--blue); }
+  .cart-remove { background: none; border: none; cursor: pointer; color: #EF4444; font-size: 0.75rem; font-weight: 600; }
+  .cart-footer { padding: 1.5rem; border-top: 1px solid var(--border); }
+  .cart-total { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+  .cart-total span { font-weight: 600; }
+  .cart-total strong { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--blue); }
+  .checkout-btn { width: 100%; background: var(--blue); color: white; border: none; border-radius: 8px; padding: 0.9rem; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: background 0.2s; }
+  .checkout-btn:hover { background: #1344B8; }
+  .cart-empty { text-align: center; padding: 3rem 1rem; color: var(--ink-light); }
+  .cart-empty .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .cart-count { background: #EF4444; color: white; font-size: 0.7rem; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: absolute; top: -4px; right: -4px; }
+  .cart-btn-wrap { position: relative; display: inline-flex; }
+
+  /* LEARNING PATHS */
+  .path-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-bottom: 3rem; }
+  .path-card {
+    background: white; border-radius: 12px; padding: 1.5rem;
+    border: 1px solid var(--border); cursor: pointer;
+    transition: transform 0.25s, box-shadow 0.25s;
+    text-decoration: none; color: inherit;
+  }
+  .path-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(30,27,75,0.1); }
+  .path-icon { font-size: 1.8rem; margin-bottom: 0.8rem; }
+  .path-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--blue); margin-bottom: 0.3rem; }
+  .path-title { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.5rem; }
+  .path-desc { font-size: 0.82rem; color: var(--ink-light); line-height: 1.6; }
+  .path-courses { font-size: 0.78rem; font-weight: 600; color: var(--blue); margin-top: 0.8rem; }
+
+  /* MODAL */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; display: none; align-items: center; justify-content: center; padding: 2rem; }
+  .modal-bg.open { display: flex; }
+  .modal { background: white; border-radius: 16px; width: 100%; max-width: 700px; overflow: hidden; animation: modalIn 0.3s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: none; } }
+  .modal-header { padding: 0; position: relative; }
+  .modal-thumb { height: 180px; display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+  .modal-close { position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+  .modal-body { padding: 1.5rem 2rem 2rem; }
+  .modal-tag { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--blue); margin-bottom: 0.5rem; }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .modal-instructor { font-size: 0.85rem; color: var(--ink-light); margin-bottom: 1rem; }
+  .modal-desc { font-size: 0.9rem; color: var(--ink-light); line-height: 1.7; margin-bottom: 1.5rem; }
+  .modal-includes { margin-bottom: 1.5rem; }
+  .modal-includes h4 { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.6rem; }
+  .includes-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .include-item { font-size: 0.82rem; color: var(--ink-light); display: flex; gap: 0.4rem; }
+  .modal-footer { display: flex; gap: 1rem; align-items: center; }
+  .modal-price { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+  .add-to-cart-btn { flex: 1; background: var(--blue); color: white; border: none; border-radius: 8px; padding: 0.85rem; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: background 0.2s; }
+  .add-to-cart-btn:hover { background: #1344B8; }
+  .wishlist-btn { background: white; border: 1.5px solid var(--border); border-radius: 8px; padding: 0.85rem 1.2rem; cursor: pointer; font-size: 1.1rem; transition: border-color 0.2s; }
+  .wishlist-btn:hover { border-color: #EF4444; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--ink); color: white;
+    padding: 0.8rem 1.5rem; border-radius: 8px; font-size: 0.88rem; font-weight: 500;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 400; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ADMIN LOGIN MODAL */
+  .admin-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 500; display: none; align-items: center; justify-content: center; }
+  .admin-modal-bg.open { display: flex; }
+  .admin-modal { background: white; border-radius: 16px; width: 100%; max-width: 420px; padding: 2.5rem; animation: modalIn 0.3s ease; }
+  .admin-modal h2 { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .admin-modal p { color: var(--ink-light); font-size: 0.88rem; margin-bottom: 1.5rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--ink); margin-bottom: 0.4rem; }
+  .form-group input {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 0.7rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus { border-color: var(--blue); }
+  .admin-submit { width: 100%; background: var(--ink); color: white; border: none; border-radius: 8px; padding: 0.85rem; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 0.5rem; transition: background 0.2s; }
+  .admin-submit:hover { background: var(--blue); }
+
+  /* ADMIN PANEL */
+  .admin-panel { background: var(--ink); color: white; padding: 1rem 3rem; display: none; }
+  .admin-panel.visible { display: flex; align-items: center; gap: 1rem; }
+  .admin-panel span { font-size: 0.85rem; opacity: 0.7; }
+  .admin-action { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 0.4rem 0.9rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .admin-action:hover { background: rgba(255,255,255,0.2); }
+  .admin-action.danger { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.4); }
+  .admin-action.danger:hover { background: rgba(239,68,68,0.4); }
+
+  footer { background: var(--ink); color: white; padding: 2.5rem 3rem; display: flex; align-items: center; justify-content: space-between; }
+  footer .brand { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; }
+  footer .brand span { color: var(--blue-mid); }
+  footer p { font-size: 0.8rem; opacity: 0.5; }
+
+  @media (max-width: 1024px) { .courses-row { grid-template-columns: repeat(2, 1fr); } .path-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { nav { padding: 0 1rem; } .main-layout { padding: 1.5rem; } .courses-row { grid-template-columns: 1fr; } .path-grid { grid-template-columns: 1fr; } .cart-sidebar { width: 100%; } }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="loader-gear"></div>
+  <div class="loader-text">TECHM4 ENGINEERING</div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <span>🔒 Admin Mode Active</span>
+  <button class="admin-action" onclick="openAddCourse()">+ Add Course</button>
+  <button class="admin-action" onclick="showToast('Edit mode activated')">✏️ Edit Course</button>
+  <button class="admin-action danger" onclick="showToast('Course removed')">🗑 Remove Course</button>
+  <button class="admin-action" onclick="logoutAdmin()" style="margin-left:auto">Logout</button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="back-link">← TechM4</a>
+  <a href="engineering.html" class="nav-brand">TechM4<span>Engineering</span></a>
+  <div class="nav-search">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Search courses, skills, or instructors..." oninput="filterCourses(this.value)">
+  </div>
+  <div class="nav-links">
+    <a href="#paths">Learning Paths</a>
+    <a href="#" onclick="openUserLogin()">Log In</a>
+    <div class="cart-btn-wrap">
+      <a href="#" class="nav-btn" onclick="toggleCart(); return false;" style="position:relative">
+        🛒 Cart
+        <span class="cart-count" id="cartCount" style="display:none">0</span>
+      </a>
+    </div>
+    <a href="#" class="nav-btn" style="background:transparent; color:var(--ink); border:1.5px solid var(--border);" onclick="openAdminLogin(); return false;">Admin</a>
+  </div>
+</nav>
+
+<!-- HERO BANNER -->
+<div class="hero-banner">
+  <div class="hero-content">
+    <span class="hero-badge">TechM4India · Engineering Division</span>
+    <h1>Build Innovation-Driven Engineering Skills</h1>
+    <p>Access cutting-edge courses in AI, IoT, Full Stack, Robotics, and more — designed for India's future engineers.</p>
+    <div class="hero-stats">
+      <div class="h-stat"><strong>120+</strong><span>Expert Courses</span></div>
+      <div class="h-stat"><strong>50K+</strong><span>Students</span></div>
+      <div class="h-stat"><strong>4.7★</strong><span>Avg Rating</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES BAR -->
+<div class="categories-bar">
+  <a class="cat-tab active" onclick="filterCategory('all', this)">All Courses</a>
+  <a class="cat-tab" onclick="filterCategory('ai', this)">Artificial Intelligence</a>
+  <a class="cat-tab" onclick="filterCategory('ds', this)">Data Science</a>
+  <a class="cat-tab" onclick="filterCategory('iot', this)">IoT & Embedded</a>
+  <a class="cat-tab" onclick="filterCategory('web', this)">Full Stack Dev</a>
+  <a class="cat-tab" onclick="filterCategory('rob', this)">Robotics</a>
+  <a class="cat-tab" onclick="filterCategory('med', this)">MedTech</a>
+  <a class="cat-tab" onclick="filterCategory('fin', this)">FinTech</a>
+</div>
+
+<!-- MAIN -->
+<div class="main-layout">
+
+  <!-- FEATURED -->
+  <div class="section-header">
+    <h2>Featured Courses</h2>
+    <a href="#" class="view-all">View all →</a>
+  </div>
+  <div class="courses-row" id="coursesRow">
+
+    <div class="course-card" onclick="openCourse(0)" data-cat="ai">
+      <div class="course-thumb thumb-ai">🤖</div>
+      <div class="course-body">
+        <div class="course-title">Complete Artificial Intelligence Engineering Bootcamp</div>
+        <div class="course-instructor">Dr. Priya Sharma · TechM4 Faculty</div>
+        <div class="course-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-num">4.9</span>
+          <span class="rating-count">(12,480)</span>
+        </div>
+        <div class="course-meta"><span class="meta-tag tag-bestseller">Bestseller</span></div>
+        <div class="course-price">₹1,299 <span class="course-price-old">₹6,499</span></div>
+      </div>
+    </div>
+
+    <div class="course-card" onclick="openCourse(1)" data-cat="ds">
+      <div class="course-thumb thumb-ds">📊</div>
+      <div class="course-body">
+        <div class="course-title">Data Science & Machine Learning for Engineers</div>
+        <div class="course-instructor">Prof. Arjun Nair · IIT Collaborator</div>
+        <div class="course-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-num">4.8</span>
+          <span class="rating-count">(8,920)</span>
+        </div>
+        <div class="course-meta"><span class="meta-tag tag-bestseller">Bestseller</span></div>
+        <div class="course-price">₹999 <span class="course-price-old">₹5,999</span></div>
+      </div>
+    </div>
+
+    <div class="course-card" onclick="openCourse(2)" data-cat="iot">
+      <div class="course-thumb thumb-iot">🔌</div>
+      <div class="course-body">
+        <div class="course-title">IoT Systems Development: From Arduino to Cloud</div>
+        <div class="course-instructor">Rahul Verma · IoT Specialist</div>
+        <div class="course-rating">
+          <span class="stars">★★★★☆</span>
+          <span class="rating-num">4.7</span>
+          <span class="rating-count">(5,340)</span>
+        </div>
+        <div class="course-meta"><span class="meta-tag tag-new">New</span></div>
+        <div class="course-price">₹799 <span class="course-price-old">₹4,999</span></div>
+      </div>
+    </div>
+
+    <div class="course-card" onclick="openCourse(3)" data-cat="web">
+      <div class="course-thumb thumb-web">💻</div>
+      <div class="course-body">
+        <div class="course-title">Full Stack Development: React, Node.js & MongoDB</div>
+        <div class="course-instructor">Sneha Reddy · Senior Engineer</div>
+        <div class="course-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-num">4.8</span>
+          <span class="rating-count">(9,210)</span>
+        </div>
+        <div class="course-meta"><span class="meta-tag tag-hot">🔥 Hot</span></div>
+        <div class="course-price">₹1,099 <span class="course-price-old">₹5,499</span></div>
+      </div>
+    </div>
+
+    <div class="course-card" onclick="openCourse(4)" data-cat="rob">
+      <div class="course-thumb thumb-rob">🦾</div>
+      <div class="course-body">
+        <div class="course-title">Robotics & Automation Engineering Masterclass</div>
+        <div class="course-instructor">Dr. Kiran Kumar · Robotics Lab Head</div>
+        <div class="course-rating">
+          <span class="stars">★★★★☆</span>
+          <span class="rating-num">4.6</span>
+          <span class="rating-count">(3,870)</span>
+        </div>
+        <div class="course-meta"><span class="meta-tag tag-new">New</span></div>
+        <div class="course-price">₹899 <span class="course-price-old">₹4,799</span></div>
+      </div>
+    </div>
+
+    <div class="course-card" onclick="openCourse(5)" data-cat="med">
+      <div class="course-thumb thumb-med">🏥</div>
+      <div class="course-body">
+        <div class="course-title">MedTech Innovation: Biomedical Devices & AI</div>
+        <div class="course-instructor">Dr. Ananya Singh · MedTech Researcher</div>
+        <div class="course-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-num">4.9</span>
+          <span class="rating-count">(2,140)</span>
+        </div>
+        <div class="course-meta"><span class="meta-tag tag-bestseller">Bestseller</span></div>
+        <div class="course-price">₹1,199 <span class="course-price-old">₹6,199</span></div>
+      </div>
+    </div>
+
+    <div class="course-card" onclick="openCourse(6)" data-cat="fin">
+      <div class="course-thumb thumb-fin">💰</div>
+      <div class="course-body">
+        <div class="course-title">FinTech Engineering: Blockchain & Digital Payments</div>
+        <div class="course-instructor">Vikram Mehta · FinTech Expert</div>
+        <div class="course-rating">
+          <span class="stars">★★★★☆</span>
+          <span class="rating-num">4.5</span>
+          <span class="rating-count">(1,980)</span>
+        </div>
+        <div class="course-meta"><span class="meta-tag tag-hot">🔥 Hot</span></div>
+        <div class="course-price">₹949 <span class="course-price-old">₹4,999</span></div>
+      </div>
+    </div>
+
+    <div class="course-card" onclick="openCourse(7)" data-cat="ds">
+      <div class="course-thumb thumb-ml">🧠</div>
+      <div class="course-body">
+        <div class="course-title">Deep Learning & Neural Networks from Scratch</div>
+        <div class="course-instructor">Prof. Suresh Rao · ML Engineer</div>
+        <div class="course-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-num">4.7</span>
+          <span class="rating-count">(6,730)</span>
+        </div>
+        <div class="course-meta"><span class="meta-tag tag-bestseller">Bestseller</span></div>
+        <div class="course-price">₹1,099 <span class="course-price-old">₹5,799</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LEARNING PATHS -->
+  <div class="section-header" id="paths">
+    <h2>Learning Paths</h2>
+    <a href="#" class="view-all">View all paths →</a>
+  </div>
+  <div class="path-grid">
+    <div class="path-card">
+      <div class="path-icon">🤖</div>
+      <p class="path-label">Role-Based Path</p>
+      <h3 class="path-title">AI Engineer</h3>
+      <p class="path-desc">Master AI fundamentals, machine learning, deep learning, and deployment — become a job-ready AI engineer.</p>
+      <p class="path-courses">8 courses · 240 hours</p>
+    </div>
+    <div class="path-card">
+      <div class="path-icon">📊</div>
+      <p class="path-label">Role-Based Path</p>
+      <h3 class="path-title">Data Scientist</h3>
+      <p class="path-desc">From Python basics to advanced predictive analytics and real-world data engineering projects.</p>
+      <p class="path-courses">6 courses · 180 hours</p>
+    </div>
+    <div class="path-card">
+      <div class="path-icon">🔌</div>
+      <p class="path-label">Role-Based Path</p>
+      <h3 class="path-title">IoT Systems Developer</h3>
+      <p class="path-desc">Design and build connected smart systems from edge to cloud with real hardware projects.</p>
+      <p class="path-courses">5 courses · 150 hours</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- CART OVERLAY & SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>Shopping Cart</h3>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty"><div class="empty-icon">🛒</div><p>Your cart is empty.<br>Browse courses and start learning!</p></div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total"><span>Total</span><strong id="cartTotal">₹0</strong></div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- COURSE MODAL -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="courseModal">
+    <div class="modal-header">
+      <div class="modal-thumb" id="modalThumb"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-tag" id="modalTag"></p>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-instructor" id="modalInstructor"></p>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-includes">
+        <h4>What's included</h4>
+        <div class="includes-list" id="modalIncludes"></div>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-price" id="modalPrice"></div>
+        <button class="wishlist-btn">❤️</button>
+        <button class="add-to-cart-btn" id="addCartBtn" onclick="addToCart()">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div class="admin-modal-bg" id="adminModalBg" onclick="if(event.target===this)closeAdminLogin()">
+  <div class="admin-modal">
+    <h2>Admin Login</h2>
+    <p>Access the course management dashboard</p>
+    <div class="form-group"><label>Email</label><input type="email" id="adminEmail" placeholder="admin@techm4.in"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="adminPass" placeholder="••••••••"></div>
+    <button class="admin-submit" onclick="loginAdmin()">Login to Dashboard</button>
+  </div>
+</div>
+
+<!-- USER LOGIN MODAL -->
+<div class="admin-modal-bg" id="userModalBg" onclick="if(event.target===this)closeUserLogin()">
+  <div class="admin-modal">
+    <h2>Student Login</h2>
+    <p>Access your courses and learning dashboard</p>
+    <div class="form-group"><label>Email</label><input type="email" placeholder="you@email.com"></div>
+    <div class="form-group"><label>Password</label><input type="password" placeholder="••••••••"></div>
+    <button class="admin-submit" onclick="closeUserLogin(); showToast('Welcome back! 👋')">Log In</button>
+    <p style="text-align:center; margin-top:1rem; font-size:0.82rem; color:var(--ink-light)">Don't have an account? <a href="#" style="color:var(--blue)">Sign up free</a></p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="brand">TechM4<span>Engineering</span></div>
+  <p>© 2025 TechM4India · An Innovation Vertical of TechM4India</p>
+  <a href="index.html" style="color:rgba(255,255,255,0.5); text-decoration:none; font-size:0.8rem">← Back to TechM4</a>
+</footer>
+
+<script>
+const courses = [
+  { title: 'Complete Artificial Intelligence Engineering Bootcamp', instructor: 'Dr. Priya Sharma', tag: 'Artificial Intelligence', price: '₹1,299', thumbClass: 'thumb-ai', icon: '🤖', desc: 'Master AI from fundamentals to advanced neural architectures. Build real AI products with Python, TensorFlow, and deploy on cloud platforms. Perfect for engineering students and professionals.', includes: ['40+ hours of video', 'Hands-on projects', 'Certificate of completion', 'Lifetime access', 'Industry mentorship', '6 real-world case studies'] },
+  { title: 'Data Science & Machine Learning for Engineers', instructor: 'Prof. Arjun Nair', tag: 'Data Science', price: '₹999', thumbClass: 'thumb-ds', icon: '📊', desc: 'Go from zero to data scientist. Learn statistical analysis, machine learning algorithms, and build predictive models for real engineering datasets.', includes: ['30+ hours of video', 'Python notebooks', 'Certificate', 'Lifetime access', 'Industry datasets', '5 capstone projects'] },
+  { title: 'IoT Systems Development: From Arduino to Cloud', instructor: 'Rahul Verma', tag: 'IoT & Embedded', price: '₹799', thumbClass: 'thumb-iot', icon: '🔌', desc: 'Build complete IoT solutions from hardware to cloud. Work with Arduino, Raspberry Pi, MQTT, and AWS IoT. Build 10 real-world connected systems.', includes: ['25 hours of video', 'Hardware projects', 'Certificate', 'Cloud deployment', 'PCB design basics', 'IoT security module'] },
+  { title: 'Full Stack Development: React, Node.js & MongoDB', instructor: 'Sneha Reddy', tag: 'Full Stack Development', price: '₹1,099', thumbClass: 'thumb-web', icon: '💻', desc: 'Build complete web applications from frontend to backend. Master React, Node.js, MongoDB, REST APIs, and deploy on modern cloud platforms.', includes: ['45 hours of video', '8 full projects', 'Certificate', 'GitHub portfolio', 'DevOps basics', 'Job prep kit'] },
+  { title: 'Robotics & Automation Engineering Masterclass', instructor: 'Dr. Kiran Kumar', tag: 'Robotics', price: '₹899', thumbClass: 'thumb-rob', icon: '🦾', desc: 'Design, build, and program autonomous robots. Learn ROS, computer vision integration, servo control, and advanced automation systems for industrial applications.', includes: ['35 hours of video', 'Simulation labs', 'Certificate', 'ROS tutorials', 'CV integration', '4 robot builds'] },
+  { title: 'MedTech Innovation: Biomedical Devices & AI', instructor: 'Dr. Ananya Singh', tag: 'MedTech', price: '₹1,199', thumbClass: 'thumb-med', icon: '🏥', desc: 'Explore the intersection of medicine and technology. Design biomedical devices, apply AI for diagnostics, and understand FDA-compliant product development processes.', includes: ['28 hours of video', 'Case studies', 'Certificate', 'Device prototyping', 'Regulatory insights', 'AI diagnostics'] },
+  { title: 'FinTech Engineering: Blockchain & Digital Payments', instructor: 'Vikram Mehta', tag: 'FinTech', price: '₹949', thumbClass: 'thumb-fin', icon: '💰', desc: 'Build the future of financial technology. Learn blockchain development, smart contracts, payment gateway integration, and regulatory compliance for fintech products.', includes: ['22 hours of video', 'Blockchain projects', 'Certificate', 'Smart contracts', 'API integration', 'Compliance guide'] },
+  { title: 'Deep Learning & Neural Networks from Scratch', instructor: 'Prof. Suresh Rao', tag: 'Data Science', price: '₹1,099', thumbClass: 'thumb-ml', icon: '🧠', desc: 'Master deep learning from mathematical foundations to production models. Build CNNs, RNNs, transformers, and deploy scalable AI systems in real environments.', includes: ['38 hours of video', 'GPU labs access', 'Certificate', 'Research papers', 'Published models', '6 DL projects'] },
+];
+
+let cart = [];
+let currentCourse = null;
+let adminLoggedIn = false;
+
+// Loader
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1500);
+});
+
+function openCourse(i) {
+  const c = courses[i];
+  currentCourse = c;
+  const modal = document.getElementById('modalBg');
+  document.getElementById('modalThumb').className = 'modal-thumb ' + c.thumbClass;
+  document.getElementById('modalThumb').textContent = c.icon;
+  document.getElementById('modalTag').textContent = c.tag;
+  document.getElementById('modalTitle').textContent = c.title;
+  document.getElementById('modalInstructor').textContent = 'by ' + c.instructor;
+  document.getElementById('modalDesc').textContent = c.desc;
+  document.getElementById('modalPrice').textContent = c.price;
+  document.getElementById('modalIncludes').innerHTML = c.includes.map(x => `<div class="include-item"><span>✓</span>${x}</div>`).join('');
+  modal.classList.add('open');
+}
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+function addToCart() {
+  if (!currentCourse) return;
+  if (cart.find(c => c.title === currentCourse.title)) { showToast('Already in cart!'); return; }
+  cart.push(currentCourse);
+  updateCart();
+  closeModal();
+  showToast('✅ Added to cart!');
+}
+
+function toggleCart() {
+  document.getElementById('cartOverlay').classList.toggle('open');
+  document.getElementById('cartSidebar').classList.toggle('open');
+}
+
+function updateCart() {
+  const count = cart.length;
+  const countEl = document.getElementById('cartCount');
+  countEl.textContent = count;
+  countEl.style.display = count > 0 ? 'flex' : 'none';
+  const items = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (count === 0) {
+    items.innerHTML = '<div class="cart-empty"><div class="empty-icon">🛒</div><p>Your cart is empty.</p></div>';
+    footer.style.display = 'none';
+    return;
+  }
+  items.innerHTML = cart.map((c, i) => `
+    <div class="cart-item">
+      <div class="cart-item-thumb ${c.thumbClass}">${c.icon}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-title">${c.title}</div>
+        <div class="cart-item-price">${c.price}</div>
+      </div>
+      <button class="cart-remove" onclick="removeFromCart(${i})">✕</button>
+    </div>`).join('');
+  const total = cart.reduce((sum, c) => sum + parseInt(c.price.replace('₹','').replace(',','')), 0);
+  document.getElementById('cartTotal').textContent = '₹' + total.toLocaleString('en-IN');
+  footer.style.display = 'block';
+}
+
+function removeFromCart(i) {
+  cart.splice(i, 1);
+  updateCart();
+  showToast('Removed from cart');
+}
+
+function checkout() { showToast('🎉 Proceeding to checkout...'); toggleCart(); }
+
+function filterCategory(cat, el) {
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.course-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'block' : 'none';
+  });
+}
+
+function filterCourses(val) {
+  const q = val.toLowerCase();
+  document.querySelectorAll('.course-card').forEach((card, i) => {
+    const match = courses[i].title.toLowerCase().includes(q) || courses[i].tag.toLowerCase().includes(q);
+    card.style.display = match ? 'block' : 'none';
+  });
+}
+
+function openAdminLogin() { document.getElementById('adminModalBg').classList.add('open'); }
+function closeAdminLogin() { document.getElementById('adminModalBg').classList.remove('open'); }
+function loginAdmin() {
+  const email = document.getElementById('adminEmail').value;
+  const pass = document.getElementById('adminPass').value;
+  if (email && pass) {
+    adminLoggedIn = true;
+    closeAdminLogin();
+    document.getElementById('adminPanel').classList.add('visible');
+    showToast('✅ Admin logged in!');
+  } else showToast('Please enter credentials');
+}
+function logoutAdmin() {
+  adminLoggedIn = false;
+  document.getElementById('adminPanel').classList.remove('visible');
+  showToast('Logged out');
+}
+function openAddCourse() { showToast('Add Course panel coming soon'); }
+function openUserLogin() { document.getElementById('userModalBg').classList.add('open'); }
+function closeUserLogin() { document.getElementById('userModalBg').classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Back transition
+document.querySelector('.back-link').addEventListener('click', e => {
+  e.preventDefault();
+  document.body.style.opacity = '0';
+  document.body.style.transition = 'opacity 0.4s';
+  setTimeout(() => window.location.href = 'index.html', 400);
+});
+</script>
+</body>
+</html>
